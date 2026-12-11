@@ -26,11 +26,11 @@
     "apple-reminders": {
       "command": "node",
       "args": [
-        "~/.config/agents/mcp/apple-reminders/server.js"
+        "${HOME}/.config/agents/mcp/apple-reminders/server.js"
       ]
     },
     "mail": {
-      "command": "~/.config/agents/mcp/mail/start.sh",
+      "command": "${HOME}/.config/agents/mcp/mail/start.sh",
       "args": [],
       "timeout": 150000
     }

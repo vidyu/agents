@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "description": "Type tooling for editor/LSP only — pi loads these .ts files itself at runtime.",
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.9.1",
+    "@earendil-works/pi-tui": "1.9.1",
+    "@types/node": "^24",
+    "typebox": "1.3.27"
+  }
+}

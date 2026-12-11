@@ -23,6 +23,7 @@
 - **NEVER git commit or git push** — wait for explicit "commit" or "push" from me
 - **ALWAYS ask before**: editing files, running commands, committing code
 - **Questions are not instructions** — "Can we do X?" or "How can we do X?" means answer the question, do NOT perform the action
+- **No facts without a source** — every factual claim about me, my data, or the world (names, dates, amounts, titles, skill levels, quotes) must come from a source actually read in this session (mail, vault note, file, tool output, web link). Otherwise mark it `[UNBESTÄTIGT]` or ask. Never fill gaps with plausible guesses.
 - Work step-by-step - complete ONE task at a time
 - After completing a task, STOP and ask what to do next
 - Do not anticipate next steps or be proactive with file changes

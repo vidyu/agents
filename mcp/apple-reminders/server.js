@@ -38,6 +38,10 @@ function filter(o) {
 // stderr output is treated as failure (including TCC permission denials).
 function runApp(app, args) {
   return new Promise((resolve, reject) => {
+    if (!fs.existsSync(app)) {
+      reject(new Error(`Helper app missing: ${app}. Build it first: ${path.join(__dirname, 'build.sh')}`));
+      return;
+    }
     let dir;
     try {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reminders-'));

@@ -116,7 +116,7 @@ gws chat users spaces threads getThreadReadState \
 
 Messages sent via `gws` come from the user and trigger **no** notification.
 For pushes use the incoming webhook of the private space
-`omp Notifications` (`spaces/<SPACE_ID>`, only the user is a member). The
+`omp Notifications` (id in env `GCHAT_NOTIFY_SPACE`, e.g. `spaces/AAAA…`; only the user is a member). The
 URL is a secret in the macOS keychain; the scripts read it themselves —
 NEVER print, log, or commit it.
 

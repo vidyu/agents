@@ -37,13 +37,6 @@ Fan-in: one canonical dir, three engine readers pointing back at it.
   engine's `extensions/` dir folder-symlinks to `omp/extensions` / `pi/extensions`.
 - **Backups** — `backup/` is dormant; not linked to any engine.
 
-**Worktree wiring** lives in the project (`ms-app/.config/wt.toml`), not here:
-`pre-start`/`post-switch` call `ms-app/.agents-local/setup.nu`, which projects the
-personal engine config from `ms-app/.agents-local/` into the worktree (symlinks +
-skill fan-in + `CLAUDE.md`/`.omp/AGENTS.md` instruction wrappers); `post-start`
-runs `codegraph init -i <worktree>`. See `ms-app/.agents-local/README.md` for
-where local skills/agents/prompts/MCP/instructions go.
-
 ## Key Directories
 
 - `~/.config/agents/` — root; 3 manifests (`README.md`, `AGENTS.md`,
@@ -166,8 +159,7 @@ No build/test/lint — pure config. The relevant operations:
 - **MCP launchers** — stdio via `npx -y <pkg>` (context7/chrome-devtools/tavily)
   or the `codegraph` binary; no HTTP servers. Secrets
   live in `~/.config/nushell/env.nu`, never in `mcp.json`.
-- **Retired** — opencode was removed 2026-07-12; do not re-add `.opencode` or
-  `opencode.json` to `wt.toml`.
+- **Retired** — opencode was removed 2026-07-12.
 
 ## Testing & QA
 

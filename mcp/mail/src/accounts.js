@@ -2,6 +2,7 @@
 // gopass is the source of truth for passwords; the keychain is the runtime copy (`account sync`).
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,9 +10,9 @@ const SECURITY = '/usr/bin/security';
 
 export const KEYCHAIN_SERVICE = process.env.MAIL_MCP_KEYCHAIN_SERVICE || 'mail-mcp';
 
-/** Versioned with the code (no secrets inside), so every machine shares the same accounts. */
+/** Lives outside the repo (addresses are personal); sync it across machines yourself, e.g. via dotfiles. */
 export function configPath() {
-  return process.env.MAIL_MCP_CONFIG || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'accounts.json');
+  return process.env.MAIL_MCP_CONFIG || path.join(os.homedir(), '.config', 'mail-mcp', 'accounts.json');
 }
 
 /** Reads a secret from gopass; the entry path is argv, the secret only travels over stdout. */

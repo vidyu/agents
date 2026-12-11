@@ -12,12 +12,23 @@
 # time you switch from adhoc to the stable identity).
 #
 # Usage:   ./build.sh
-# Override signing identity:  REMINDERS_SIGN_ID="<hash-or-name>" ./build.sh
+# Signing identity: REMINDERS_SIGN_ID="<hash-or-name>" ./build.sh, otherwise the
+# first valid "Apple Development" identity in the keychain, otherwise adhoc ("-").
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Default: "Apple Development: <Your Name> (<TEAM_ID>)"
-SIGN_ID="${REMINDERS_SIGN_ID:-043198086A669A62346924265380AF6E325D71DD}"
+if [[ -n "${REMINDERS_SIGN_ID:-}" ]]; then
+  SIGN_ID="${REMINDERS_SIGN_ID}"
+else
+  SIGN_ID="$(security find-identity -v -p codesigning \
+    | awk '/"Apple Development: / { print $2; exit }')"
+  if [[ -z "${SIGN_ID}" ]]; then
+    SIGN_ID="-"
+    echo "WARNING: no Apple Development identity found, signing adhoc." >&2
+    echo "         macOS will ask for Reminders/Calendar access again after every rebuild." >&2
+  fi
+fi
+echo "==> Signing identity: ${SIGN_ID}"
 
 CLI_APP=bin/RemindersCLI.app
 ATT_APP=bin/RemindersAttachments.app

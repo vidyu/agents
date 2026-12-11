@@ -4,12 +4,25 @@ Reusable agent configuration for AI coding agents (pi, omp, Claude Code):
 portable **skills** (`skills/<name>/SKILL.md`), task agents, extensions, and
 two self-written MCP servers (IMAP/SMTP mail, Apple Reminders/Calendar).
 Personal setup published as reference — paths assume `~/.config/agents`.
-Mail accounts: copy `mcp/mail/accounts.example.json` to `accounts.json`.
 License: MIT.
 
 Canonical configuration shared by **pi**, **omp**, and **claude** on this
 machine. All three engines read from here via `@import` or symlinks;
 per-engine holders point to it.
+
+## Setup
+
+```bash
+git clone git@github.com:vidyu/agent-skills.git ~/.config/agents
+~/.config/agents/mcp/apple-reminders/build.sh   # signs with your Apple Development identity, else adhoc
+```
+
+- **Mail MCP:** accounts live outside the repo in `~/.config/mail-mcp/accounts.json`
+  (template: `mcp/mail/accounts.example.json`); `mcp/mail/start.sh` installs its
+  dependencies itself.
+- **Google Chat notifications:** set `GCHAT_NOTIFY_SPACE` (`spaces/<id>`) for `gchat-wait`.
+- **Editor/LSP only:** run `npm install` in `omp/extensions` and `pi/extensions`; the
+  engines load the `.ts` files without it.
 
 ## Wiring
 
@@ -37,10 +50,6 @@ Canonical at `~/.config/agents/` → per-engine holders point back:
 └── claude/                 claude-only namespace  (no extensions — claude has no .ts loader)
     ├── skills/     ──folder-symlink──► ~/.claude/skills         (<shared> internal symlinks)
     └── commands/   ──folder-symlink──► ~/.claude/commands       (<shared> internal symlinks)
-
-Project-scoped (ms-app) — see ms-app/.agents-local/README.md:
-  ms-app/.agents-local/               personal .pi / .omp / .claude / .mcp.json (durable home)
-  ms-app/<worktree>/.agents/skills/   committed team skills (per branch)
 ```
 
 ## Layer by layer
@@ -53,20 +62,7 @@ Project-scoped (ms-app) — see ms-app/.agents-local/README.md:
 | Global slash commands | `commands/<name>.md` (shared bodies) | `~/.pi/agent/prompts` → `pi/prompts` folder-symlink | `~/.omp/agent/commands` → `omp/commands` folder-symlink | `~/.claude/commands` → `claude/commands` folder-symlink |
 | Global agents | `omp/agents/` (omp format, omp only) | 8 built-ins (`~/.pi/agent/agents/` empty) | 6 built-ins + `~/.omp/agent/agents` → `omp/agents` folder-symlink | none global (`~/.claude/agents/` absent) |
 | Models | — (per-engine) | `minimax-m3` (`~/.pi/agent/settings.json`) | `anthropic/claude-opus-5-5` (`omp/config.overlay.yml` via `PI_CONFIG_FILES`) — intentionally divergent | picker (`~/.claude/settings.json`) |
-| Project skills (ms-app) | `.agents-local/.pi/skills/` + committed `<wt>/.agents/skills/` | native | native | via fan-in |
-| Project agents (ms-app) | `.agents-local/.pi/agents/` + `.agents-local/.claude/agents/` (per-engine, see below) | direct | via `.pi/agents` | `.claude/agents` |
 | Extensions | `omp/extensions/`, `pi/extensions/` (repo) | `~/.pi/agent/extensions` → `pi/extensions` folder-symlink | `~/.omp/agent/extensions` → `omp/extensions` folder-symlink | none (no extension system) |
-
-## How worktrees get wired
-
-`ms-app/.config/wt.toml` `pre-start`/`post-switch` call
-`ms-app/.agents-local/setup.nu`, which symlinks the personal engine config from
-`ms-app/.agents-local/` into the worktree, fans personal + committed skills into
-`.omp/skills` and `.claude/skills`, and writes the `CLAUDE.md` / `.omp/AGENTS.md`
-instruction wrappers. `post-start` runs `codegraph init -i <worktree>`.
-
-See `ms-app/.agents-local/README.md` for where to put local skills, agents,
-prompts, MCP, and instructions.
 
 ## Engine-specific notes
 
@@ -145,14 +141,7 @@ grammar extension's subprocess.
 (were shadowing pi built-ins), `git-ops` (novel, no builtin equivalent).
 All recoverable if needed.
 
-## Project agents — per-engine (ms-app)
-
-ms-app's per-engine agent duplication (`.pi/agents` vs `.claude/agents`, not
-symlinkable because pi/claude frontmatter formats diverge) and its full
-rationale now live with the project, in `ms-app/.agents-local/README.md`.
-
 ## opencode
 
 Retired 2026-07-12. Files moved to `~/.Trash/opencode-*-2026-07-12`,
-recoverable from Trash. `~/.config/opencode/` no longer exists; `wt.toml`
-`pre-start` no longer symlinks `.opencode` or `opencode.json`.
+recoverable from Trash. `~/.config/opencode/` no longer exists.

@@ -4,7 +4,7 @@
 # Prints JSON lines {"createTime","text"} per reply and exits 0; exits 3 on timeout (0 = no timeout).
 set -euo pipefail
 
-space="spaces/<SPACE_ID>"
+space="${GCHAT_NOTIFY_SPACE:?GCHAT_NOTIFY_SPACE not set (spaces/<id> of the notifications space)}"
 thread="" since="" timeout=0 interval=5
 while [[ $# -gt 0 ]]; do
   case "$1" in

@@ -117,8 +117,9 @@ Ablauf:
    App-Passwort** (https://myaccount.google.com/apppasswords), nicht das Kontopasswort;
    dazu muss 2FA aktiv sein. Google Workspace kann App-Passwörter per Admin sperren.
 3. IMAP-Login **und** SMTP-Authentifizierung werden geprüft – es wird nichts versendet.
-4. Erst danach: Passwort in den Schlüsselbund, Konto nach `mcp/mail/accounts.json`
-   (im Repo, Pfad überschreibbar mit `MAIL_MCP_CONFIG`). Danach committen.
+4. Erst danach: Passwort in den Schlüsselbund, Konto nach `~/.config/mail-mcp/accounts.json`
+   (außerhalb des Repos, Pfad überschreibbar mit `MAIL_MCP_CONFIG`; Vorlage:
+   `accounts.example.json`). Für mehrere Geräte die Datei selbst synchronisieren, z. B. per dotfiles.
 
 ```bash
 node src/cli.js account sync            # alle Konten: gopass -> Schlüsselbund (+ Login-Prüfung)
