@@ -44,6 +44,7 @@
   - ❌ falling back to `jq` after that failure — fix the nu call instead
 - Leverage nushell's built-in parsing (`from json`, `from csv`, `get`, `select`, `where`) — e.g. `nu -c 'open data.json | get users | where age > 25'`.
 - **sed** is GNU sed 4.9 (not BSD) — use GNU syntax. Use standard bash commands for general shell operations where nushell isn't a better fit.
+- **Dotfiles are Nix/home-manager-managed.** Before editing any dotfile under `~` (`~/.zshenv`, `~/.npmrc`, `~/.config/*`, …), debugging EACCES on one, or telling the user to switch/rebuild: read the `nix-config` skill first.
 
 ## Code Navigation
 
