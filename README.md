@@ -13,7 +13,7 @@ per-engine holders point to it.
 ## Setup
 
 ```bash
-git clone git@github.com:vidyu/agent-skills.git ~/.config/agents
+git clone git@github.com:vidyu/agents.git ~/.config/agents
 ~/.config/agents/mcp/apple-reminders/build.sh   # signs with your Apple Development identity, else adhoc
 ```
 

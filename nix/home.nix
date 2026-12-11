@@ -1,7 +1,7 @@
 # home-manager-Modul: verkabelt dieses Repo (~/.config/agents) mit omp.
 # Eingebunden von den nix-darwin-Flakes (Input `agents`), nicht von den Dotfiles.
 # Alles live (mkOutOfStoreSymlink): Änderungen im Repo wirken ohne Rebuild.
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   cfg = config.agents;
   home = config.home.homeDirectory;
@@ -46,6 +46,16 @@ in
       ".omp/agent/AGENTS.md".source = link "omp/AGENTS.md";
       ".omp/agent/mcp.json".source = link cfg.mcpFile;
     };
+
+    # Checkout anlegen, falls er fehlt (neuer Mac). Ein vorhandener Checkout wird nie angefasst.
+    # Klon per https (öffentlich, ohne Login/ssh-Agent), danach Remote auf ssh zum Pushen.
+    home.activation.agentsCheckout = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      if [ ! -e "${repo}" ]; then
+        run ${pkgs.git}/bin/git clone --quiet https://github.com/vidyu/agents.git "${repo}"
+        run ${pkgs.git}/bin/git -C "${repo}" remote set-url origin git@github.com:vidyu/agents.git
+        echo "agents: ${repo} geklont – einmal ${repo}/mcp/apple-reminders/build.sh ausführen."
+      fi
+    '';
 
     # Versioniertes Modell-Routing als schreibgeschütztes omp-Overlay (Vorrang vor config.yml).
     # An ~/.zshenv anhängen (lines): hm-session-vars.sh wird in diesem Setup nicht geladen.
