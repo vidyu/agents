@@ -1,0 +1,38 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ]
+    },
+    "tavily": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "tavily-mcp@latest"
+      ]
+    },
+    "codegraph": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@colbymchenry/codegraph@0.9.9",
+        "serve",
+        "--mcp"
+      ]
+    },
+    "apple-reminders": {
+      "command": "node",
+      "args": [
+        "~/.config/agents/mcp/apple-reminders/server.js"
+      ]
+    },
+    "mail": {
+      "command": "~/.config/agents/mcp/mail/start.sh",
+      "args": [],
+      "timeout": 150000
+    }
+  }
+}

@@ -1,0 +1,1 @@
+/Users/vidyu.krastev/.npm/lib/node_modules/@mariozechner/pi-coding-agent/examples/extensions/subagent/prompts/implement-and-review.md

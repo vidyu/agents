@@ -1,0 +1,19 @@
+# Config overlay for the grammar extension's isolated omp subprocess.
+#
+# Without this, omp appends an "## MCP Tool Routes" block listing every
+# discovered MCP tool to the system prompt — 15 KB / ~5.5k tokens of tool
+# routing docs in front of a 30-token grammar question. That both swamps a
+# local model's context and reframes it as a coding agent, which is why
+# corrections came back wrong.
+#
+# `disabledProviders` gates discovery *sources* here, not model backends, so
+# the custom `ollama-local` provider from models.yml stays available.
+disabledProviders:
+  - native
+  - claude
+  - codex
+  - gemini
+  - github
+  - opencode
+  - cursor
+  - agents-md

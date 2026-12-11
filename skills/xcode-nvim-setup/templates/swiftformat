@@ -1,0 +1,181 @@
+# SwiftFormat configuration for {{TARGET}}
+# Based on Airbnb Swift Style Guide (https://github.com/airbnb/swift)
+
+# Excluded paths
+--exclude Pods,Build,.build,DerivedData,Carthage
+
+# Swift version
+--swiftversion 5.9
+
+# Max line width (strictly enforced at 130, recommended at 100)
+--maxwidth 130
+
+# Indentation (4 spaces - Xcode default, matches Udacity starter)
+--indent 4
+--indentcase false
+--ifdef no-indent
+--indentstrings true
+
+# Whitespace
+--trimwhitespace always
+--linebreaks lf
+
+# Wrapping
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--wrapconditions before-first
+--wrapreturntype never
+--wrapeffects never
+--closingparen balanced
+--callsiteparen balanced
+--wraptypealiases before-first
+--allowpartialwrapping false
+--wrapternary before-operators
+--wrapstringinterpolation preserve
+
+# Attributes
+--funcattributes prev-line
+--computedvarattributes prev-line
+--storedvarattributes same-line
+--complexattributes prev-line
+--typeattributes prev-line
+
+# Organization
+--organizetypes class,struct,enum,extension,actor,protocol
+--visibilityorder beforeMarks,instanceLifecycle,open,public,package,internal,fileprivate,private
+--typeorder nestedType,staticProperty,staticPropertyWithBody,classPropertyWithBody,swiftUIPropertyWrapper,instanceProperty,instancePropertyWithBody,staticMethod,classMethod,instanceMethod
+--sortswiftuiproperties first-appearance-sort
+--typebodymarks remove
+--markstructthreshold 20
+--markenumthreshold 20
+
+# Commas & semicolons
+--commas inline
+--semicolons never
+
+# Braces
+--allman false
+--emptybraces spaced
+
+# Self
+--self remove
+
+# Access control
+--extensionacl on-declarations
+
+# Pattern matching
+--patternlet inline
+
+# Types
+--propertytypes inferred
+--shortoptionals always
+
+# Generics
+--someany disabled
+
+# Else positioning
+--elseposition same-line
+--guardelse next-line
+
+# For loops
+--single-line-for-each convert
+--anonymous-for-each convert
+
+# Imports
+--importgrouping testable-bottom
+
+# Doc comments
+--doccomments preserve
+
+# Operators
+--ranges preserve
+--operatorfunc no-space
+
+# Type body blank lines
+--typeblanklines preserve
+
+# Modifier order (Airbnb customized order)
+--modifierorder private,fileprivate,internal,package,public,open,private(set),fileprivate(set),internal(set),package(set),public(set),open(set),override,final,dynamic,optional,required,convenience,indirect,isolated,nonisolated,nonisolated(unsafe),lazy,weak,unowned,unowned(safe),unowned(unsafe),static,class,borrowing,consuming,mutating,nonmutating,prefix,infix,postfix,async
+
+# Rules (Airbnb rule set)
+--rules anyObjectProtocol
+--rules blankLinesBetweenScopes
+--rules consecutiveSpaces
+--rules consecutiveBlankLines
+--rules duplicateImports
+--rules extensionAccessControl
+--rules hoistPatternLet
+--rules indent
+--rules markTypes
+--rules organizeDeclarations
+--rules redundantParens
+--rules redundantReturn
+--rules redundantSelf
+--rules redundantType
+--rules redundantPattern
+--rules redundantGet
+--rules redundantFileprivate
+--rules redundantRawValues
+--rules redundantEquatable
+--rules sortImports
+--rules sortDeclarations
+--rules strongifiedSelf
+--rules trailingCommas
+--rules trailingSpace
+--rules linebreakAtEndOfFile
+--rules typeSugar
+--rules wrap
+--rules wrapMultilineStatementBraces
+--rules wrapArguments
+--rules wrapAttributes
+--rules wrapEnumCases
+--rules singlePropertyPerLine
+--rules braces
+--rules redundantClosure
+--rules redundantInit
+--rules redundantVoidReturnType
+--rules redundantOptionalBinding
+--rules redundantInternal
+--rules redundantPublic
+--rules redundantVariable
+--rules unusedArguments
+--rules spaceInsideBrackets
+--rules spaceInsideBraces
+--rules spaceAroundBraces
+--rules spaceInsideParens
+--rules spaceAroundParens
+--rules spaceAroundOperators
+--rules enumNamespaces
+--rules blockComments
+--rules docComments
+--rules docCommentsBeforeModifiers
+--rules spaceAroundComments
+--rules spaceInsideComments
+--rules blankLinesAtStartOfScope
+--rules blankLinesAtEndOfScope
+--rules emptyBraces
+--rules andOperator
+--rules opaqueGenericParameters
+--rules genericExtensions
+--rules trailingClosures
+--rules elseOnSameLine
+--rules sortTypealiases
+--rules preferForLoop
+--rules conditionalAssignment
+--rules wrapMultilineConditionalAssignment
+--rules void
+--rules blankLineAfterSwitchCase
+--rules consistentSwitchCaseSpacing
+--rules semicolons
+--rules propertyTypes
+--rules blankLinesBetweenChainedFunctions
+--rules emptyExtensions
+--rules preferCountWhere
+--rules modifiersOnSameLine
+--rules redundantThrows
+--rules redundantAsync
+--rules redundantMemberwiseInit
+--rules redundantBreak
+--rules redundantTypedThrows
+--rules preferFinalClasses

@@ -1,0 +1,19 @@
+# omp-Overlay: versioniertes Modell-Routing, für alle Macs gleich.
+# Geladen über PI_CONFIG_FILES (nix/home.nix). Schreibgeschützt für omp und mit Vorrang vor
+# ~/.omp/agent/config.yml: Rollen hier ändern, nicht per /model (dort Gespeichertes wird überdeckt).
+modelRoles:
+  default: anthropic/claude-opus-5-5
+  plan: anthropic/claude-opus-5-5
+  senior: anthropic/claude-opus-5-5:high
+  slow: opencode-go/gemini-4-argon
+  task: anthropic/claude-opus-5-5
+  smol: opencode-go/deepseek-v4.1-flash
+retry:
+  fallbackOn: usage-limit
+  fallbackChains:
+    anthropic/*:
+      - opencode-go/gemini-4-argon
+      - opencode-go/minimax-m4
+task:
+  agentModelOverrides:
+    reviewer: anthropic/claude-opus-5-5:high

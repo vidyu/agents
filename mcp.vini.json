@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ]
+    },
+    "tavily": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "tavily-mcp@latest"
+      ]
+    },
+    "codegraph": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@colbymchenry/codegraph@0.9.9",
+        "serve",
+        "--mcp"
+      ]
+    },
+    "apple-reminders": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp"
+    },
+    "mail": {
+      "type": "http",
+      "url": "http://127.0.0.1:8766/mcp",
+      "timeout": 150000
+    }
+  }
+}

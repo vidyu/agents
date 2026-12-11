@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# git-checkpoint — save the working tree (tracked + untracked, not ignored) as a stash entry without touching the
+# index, the working tree or the stash's existing entries' order beyond adding one on top.
+# Usage:
+#   git-checkpoint "<message>"   store a checkpoint, print its stash ref and commit
+#   git-checkpoint list          list checkpoints (stash entries)
+set -euo pipefail
+die() { echo "git-checkpoint: $*" >&2; exit 1; }
+
+git rev-parse --git-dir >/dev/null 2>&1 || die "not in a git repository"
+[[ $# -eq 1 ]] || die "usage: git-checkpoint \"<message>\" | list"
+
+if [[ $1 == list ]]; then
+  git stash list --format='%gd  %cr  %gs'
+  exit
+fi
+
+git_dir=$(git rev-parse --absolute-git-dir)
+index=$(mktemp)
+trap 'rm -f "$index"' EXIT
+cp "$git_dir/index" "$index"
+before=$(git diff --cached --stat)
+
+# A throwaway index: adding everything there leaves the real index (the user's staging) alone.
+GIT_INDEX_FILE=$index git add -A
+commit=$(GIT_INDEX_FILE=$index git stash create "$1")
+[[ -n $commit ]] || die "nothing to save (working tree equals HEAD)"
+git stash store -m "$1" "$commit"
+
+[[ $(git diff --cached --stat) == "$before" ]] || die "index changed unexpectedly — check git status"
+echo "stash@{0}  $commit  $1"

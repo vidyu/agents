@@ -1,0 +1,30 @@
+{
+  "name": "mail-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for IMAP/SMTP mail accounts (no Mail.app, no AppleScript)",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "mail-mcp": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js serve",
+    "test": "node --test test/*.test.js",
+    "smoke": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "html-to-text": "10.0.1",
+    "imapflow": "2.9.1",
+    "mailparser": "3.12.4",
+    "nodemailer": "10.2.1"
+  },
+  "devDependencies": {
+    "hoodiecrow-imap": "3.3.1",
+    "smtp-server": "3.21.1"
+  }
+}

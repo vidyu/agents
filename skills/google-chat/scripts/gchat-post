@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Post to the private "omp Notifications" space via incoming webhook (push notification).
+# Usage: gchat-post [--thread-key KEY] <text>
+# Prints JSON: {"thread": "spaces/…/threads/…", "createTime": "…", "threadKey": "…"}
+set -euo pipefail
+
+thread_key=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --thread-key) thread_key="$2"; shift 2 ;;
+    --) shift; break ;;
+    -*) echo "unknown option: $1" >&2; exit 64 ;;
+    *) break ;;
+  esac
+done
+[[ $# -ge 1 ]] || { echo "usage: gchat-post [--thread-key KEY] <text>" >&2; exit 64; }
+text="$*"
+[[ -n "$thread_key" ]] || thread_key="omp-$(date +%Y%m%d-%H%M%S)-$$"
+
+url="$(security find-generic-password -s omp-gchat-webhook -w)"
+posted_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+response="$(curl -sS --fail-with-body -X POST \
+  -H 'Content-Type: application/json; charset=UTF-8' \
+  --url-query "threadKey=$thread_key" \
+  --url-query "messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD" \
+  "$url" \
+  -d "$(jq -n --arg t "$text" '{text:$t}')")"
+
+jq -c --arg k "$thread_key" --arg ts "$posted_at" '{thread: .thread.name, createTime: $ts, threadKey: $k}' <<<"$response"

@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Type tooling for editor/LSP only — omp loads these .ts files itself at runtime.",
+  "devDependencies": {
+    "@oh-my-pi/pi-coding-agent": "19.2.1",
+    "@oh-my-pi/pi-tui": "19.2.1",
+    "@types/node": "^24"
+  }
+}

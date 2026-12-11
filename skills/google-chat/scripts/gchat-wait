@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Block until the user replies (HUMAN sender) in an "omp Notifications" thread.
+# Usage: gchat-wait --thread spaces/…/threads/… --since <RFC3339> [--timeout SEC] [--interval SEC]
+# Prints JSON lines {"createTime","text"} per reply and exits 0; exits 3 on timeout (0 = no timeout).
+set -euo pipefail
+
+space="spaces/<SPACE_ID>"
+thread="" since="" timeout=0 interval=5
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --thread) thread="$2"; shift 2 ;;
+    --since) since="$2"; shift 2 ;;
+    --timeout) timeout="$2"; shift 2 ;;
+    --interval) interval="$2"; shift 2 ;;
+    *) echo "unknown argument: $1" >&2; exit 64 ;;
+  esac
+done
+[[ -n "$thread" && -n "$since" ]] || { echo "usage: gchat-wait --thread T --since TS [--timeout S] [--interval S]" >&2; exit 64; }
+
+params="$(jq -nc --arg p "$space" --arg t "$thread" --arg s "$since" \
+  '{parent:$p, pageSize:50, orderBy:"createTime asc",
+    filter:("thread.name = \($t) AND createTime > \"\($s)\"")}')"
+start=$SECONDS
+while :; do
+  replies="$(gws chat spaces messages list --params "$params" 2>/dev/null \
+    | jq -c '.messages // [] | .[] | select(.sender.type == "HUMAN") | {createTime, text}')"
+  if [[ -n "$replies" ]]; then
+    printf '%s\n' "$replies"
+    exit 0
+  fi
+  if (( timeout > 0 && SECONDS - start >= timeout )); then
+    echo '{"timedOut":true}'
+    exit 3
+  fi
+  sleep "$interval"
+done

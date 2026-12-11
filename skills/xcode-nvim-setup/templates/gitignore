@@ -1,0 +1,18 @@
+# Xcode user data
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# Build products
+build/
+DerivedData/
+
+# Swift Package Manager
+.swiftpm/
+
+# xcodebuild.nvim state
+/.nvim/
+
+.DS_Store
+
+# xcode-build-server flags
+.compile

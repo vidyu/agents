@@ -1,0 +1,17 @@
+# Frozen retired-agent snapshot — not tracked
+backup/
+
+# Local, machine-specific grammar-extension config (model choice + secrets-adjacent)
+omp-grammar.json
+
+# Editor/LSP type tooling for omp extensions (installed via npm, see omp/extensions/package.json)
+omp/extensions/node_modules/
+
+# Mail-MCP: installiert mcp/mail/start.sh selbst per `npm ci` (Lockfile im Repo)
+mcp/mail/node_modules/
+__pycache__/
+*.pyc
+node_modules/
+mcp/mail/accounts.json
+mcp/apple-reminders/bin/*.app/
+mcp/apple-reminders/bin/_CodeSignature/

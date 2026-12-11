@@ -1,0 +1,53 @@
+{
+  "$schema": "https://unpkg.com/@aliou/pi-guardrails@0.12.1/schema.json",
+  "policies": {
+    "rules": [
+      {
+        "id": "home-ssh",
+        "description": "SSH directory and keys",
+        "enabled": true,
+        "patterns": [
+          {
+            "pattern": "~/.ssh/**"
+          }
+        ],
+        "allowedPatterns": [
+          {
+            "pattern": "~/.ssh/*.pub"
+          }
+        ],
+        "protection": "noAccess",
+        "onlyIfExists": true,
+        "blockMessage": "Accessing {file} is not allowed. This file is part of your SSH configuration and may contain private keys or sensitive host information."
+      },
+      {
+        "id": "home-gpg",
+        "description": "GPG keys and configuration",
+        "enabled": true,
+        "patterns": [
+          {
+            "pattern": "~/.gnupg/**"
+          },
+          {
+            "pattern": "~/*.gpg"
+          }
+        ],
+        "allowedPatterns": [
+          {
+            "pattern": "~/.gnupg/gpg.conf"
+          },
+          {
+            "pattern": "~/.gnupg/gpg-agent.conf"
+          },
+          {
+            "pattern": "~/.gnupg/pubring.*"
+          }
+        ],
+        "protection": "noAccess",
+        "onlyIfExists": true,
+        "blockMessage": "Accessing {file} is not allowed. This file is part of your GPG configuration and may contain private keys or trust settings."
+      }
+    ]
+  },
+  "version": "0.9.0-20260327"
+}

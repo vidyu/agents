@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# nv — drive the running Neovim whose cwd is the current project (git toplevel of $PWD, else $PWD).
+# Usage:
+#   nv qf <file>            load quickfix file (file:line:col: text), open list, jump to first
+#   nv next | nv prev       :cnext / :cprev
+#   nv open <file[:line]>   edit file (optionally at line) in the current window
+#   nv reload               :checktime
+#   nv cmd '<ex command>'   run arbitrary ex command
+#   nv expr '<vimscript>'   evaluate an expression and print the result (read state)
+set -euo pipefail
+
+die() { echo "nv: $*" >&2; exit 1; }
+
+repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
+
+find_socket() {
+  local socks=() pid sock cwd
+  while IFS= read -r line; do
+    case $line in
+      p*) pid=${line#p} ;;
+      n*nvim.*) sock=${line#n}
+        cwd=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+        [[ $cwd == "$repo" && -S $sock ]] && socks+=("$sock") ;;
+    esac
+  done < <(lsof -c nvim -a -U -Fpn 2>/dev/null || true)
+  # dedupe
+  local uniq=()
+  [[ ${#socks[@]} -gt 0 ]] && mapfile -t uniq < <(printf '%s\n' "${socks[@]}" | sort -u)
+  if [[ ${#uniq[@]} -eq 1 ]]; then echo "${uniq[0]}"; return; fi
+  if [[ ${#uniq[@]} -gt 1 ]]; then
+    printf 'nv: multiple nvim instances in %s:\n' "$repo" >&2
+    printf '  %s\n' "${uniq[@]}" >&2
+    exit 1
+  fi
+  [[ -n ${NVIM:-} && -S $NVIM ]] && { echo "$NVIM"; return; }
+  die "no nvim with cwd $repo found"
+}
+
+abspath() { [[ $1 == /* ]] && echo "$1" || echo "$PWD/$1"; }
+# escape for ex filename args (spaces, %, #, etc.) and for remote-send (<)
+fesc() { printf '%s' "$1" | sed -e 's/[][ \\%#|"]/\\&/g'; }
+ksend() { printf '%s' "$1" | sed -e 's/</<LT>/g'; }
+
+[[ $# -ge 1 ]] || die "usage: nv qf|next|prev|open|reload|cmd|expr ..."
+sub=$1; shift
+case $sub in
+  qf)     [[ $# -eq 1 ]] || die "usage: nv qf <file>"
+          f=$(fesc "$(abspath "$1")"); ex="cfile $f | copen | cfirst" ;;
+  next)   ex="cnext" ;;
+  prev)   ex="cprev" ;;
+  open)   [[ $# -eq 1 ]] || die "usage: nv open <file[:line]>"
+          arg=$1; line=""
+          if [[ $arg =~ ^(.*):([0-9]+)$ ]]; then arg=${BASH_REMATCH[1]}; line=${BASH_REMATCH[2]}; fi
+          f=$(fesc "$(abspath "$arg")")
+          ex="edit ${line:++$line }$f" ;;
+  reload) ex="checktime" ;;
+  cmd)    [[ $# -ge 1 ]] || die "usage: nv cmd '<ex command>'"; ex="$*" ;;
+  expr)   [[ $# -eq 1 ]] || die "usage: nv expr '<vimscript>'"
+          sock=$(find_socket)
+          nvim --server "$sock" --remote-expr "$1" || die "expr failed"; echo; exit ;;
+  *)      die "unknown command: $sub" ;;
+esac
+
+sock=$(find_socket)
+nvim --server "$sock" --remote-send "<C-\\><C-N>:$(ksend "$ex")<CR>" >/dev/null || die "send failed ($sock)"
