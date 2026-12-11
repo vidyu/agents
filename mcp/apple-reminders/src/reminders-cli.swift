@@ -18,8 +18,8 @@
 //   delete-reminder-list  {name, force?}
 //   list-calendars   {}
 //   list-events      {calendar?, start?, end?}
-//   add-event        {title, start, end, calendar?, location?, notes?, alerts?}
-//   update-event     {uid, title?, start?, end?, location?, notes?}
+//   add-event        {title, start, end?, calendar?, location?, notes?, alerts?, all_day?, availability?}
+//   update-event     {uid, title?, start?, end?, location?, notes?, alerts?, all_day?, availability?}
 //   delete-event     {uid}
 // stdout: TSV (id\tname\tdue\tcompleted\tlist etc.) or a confirmation line.
 // stderr: diagnostics only. Exit non-zero on any failure.
@@ -592,16 +592,70 @@ func listEvents(_ d: [String: Any]) {
     for ev in evs {
         let name = ev.calendar.title
         if let calName = calName, name != calName { continue }
-        rows.append([ev.calendarItemIdentifier, ev.title ?? "", fmt(ev.startDate), fmt(ev.endDate), name].joined(separator: "\t"))
+        // The first 5 columns are a stable contract for consumers; new columns go after them.
+        rows.append([ev.calendarItemIdentifier, ev.title ?? "", fmt(ev.startDate), fmt(ev.endDate), name,
+                     String(ev.isAllDay), availabilityName(ev.availability),
+                     tsvSafe(ev.location ?? ""), tsvSafe(ev.notes ?? ""), String(!(ev.alarms ?? []).isEmpty)].joined(separator: "\t"))
     }
     print(rows.joined(separator: "\n"))
+}
+
+func availabilityName(_ a: EKEventAvailability) -> String {
+    switch a {
+    case .free: return "free"
+    case .busy: return "busy"
+    case .tentative: return "tentative"
+    case .unavailable: return "unavailable"
+    case .notSupported: return "not_supported"
+    @unknown default: return "unknown"
+    }
+}
+
+/// Sets ev.availability from the "availability" arg. Fails (instead of silently
+/// ignoring the value) when the event's calendar does not support it.
+func applyAvailability(_ ev: EKEvent, _ d: [String: Any]) {
+    guard let raw = optString(d, "availability") else { return }
+    let value: EKEventAvailability
+    let mask: EKCalendarEventAvailabilityMask
+    switch raw {
+    case "free": value = .free; mask = .free
+    case "busy": value = .busy; mask = .busy
+    case "tentative": value = .tentative; mask = .tentative
+    case "unavailable": value = .unavailable; mask = .unavailable
+    default: fail("availability: invalid value '\(raw)' (expected free, busy, tentative or unavailable)")
+    }
+    let supported = ev.calendar.supportedEventAvailabilities
+    guard supported.contains(mask) else {
+        let names = [("free", EKCalendarEventAvailabilityMask.free), ("busy", .busy),
+                     ("tentative", .tentative), ("unavailable", .unavailable)]
+            .filter { supported.contains($0.1) }.map { $0.0 }
+        fail("availability '\(raw)' is not supported by calendar '\(ev.calendar.title)' (supported: \(names.isEmpty ? "none" : names.joined(separator: ", ")))")
+    }
+    ev.availability = value
+}
+
+/// Event alerts: numbers = minutes before start, strings = alarm at event time
+/// (EventKit has no alert message text). Empty array → no alarms.
+func parseEventAlerts(_ alerts: [Any]) -> [EKAlarm]? {
+    var alarms: [EKAlarm] = []
+    for a in alerts {
+        if let mins = a as? Int {
+            alarms.append(EKAlarm(relativeOffset: -TimeInterval(mins) * 60))
+        } else if a is String {
+            alarms.append(EKAlarm(relativeOffset: 0))
+            FileHandle.standardError.write(Data("note: string alert text is not supported by EventKit; alarm set at event time.\n".utf8))
+        }
+    }
+    return alarms.isEmpty ? nil : alarms
 }
 
 func addEvent(_ d: [String: Any]) {
     requestEventsAccess()
     guard let title = optString(d, "title") else { fail("title is required") }
     guard let start = parseISO(optString(d, "start")) else { fail("start is required") }
-    guard let end = parseISO(optString(d, "end")) else { fail("end is required") }
+    let allDay = optBool(d, "all_day") ?? false
+    // All-day events may omit end: they then cover the start day only.
+    guard let end = parseISO(optString(d, "end")) ?? (allDay ? start : nil) else { fail("end is required") }
     let loc = optString(d, "location")
     let note = optString(d, "notes")
     let alerts = d["alerts"] as? [Any]
@@ -609,6 +663,7 @@ func addEvent(_ d: [String: Any]) {
 
     let ev = EKEvent(eventStore: store)
     ev.title = title
+    ev.isAllDay = allDay
     ev.startDate = start
     ev.endDate = end
     if let loc = loc { ev.location = loc }
@@ -624,18 +679,8 @@ func addEvent(_ d: [String: Any]) {
         }
         ev.calendar = def
     }
-    if let alerts = alerts {
-        var alarms: [EKAlarm] = []
-        for a in alerts {
-            if let mins = a as? Int {
-                alarms.append(EKAlarm(relativeOffset: -TimeInterval(mins) * 60))
-            } else if a is String {
-                alarms.append(EKAlarm(relativeOffset: 0))
-                FileHandle.standardError.write(Data("note: string alert text is not supported by EventKit; alarm set at event time.\n".utf8))
-            }
-        }
-        ev.alarms = alarms.isEmpty ? nil : alarms
-    }
+    applyAvailability(ev, d)
+    if let alerts = alerts { ev.alarms = parseEventAlerts(alerts) }
     do {
         try store.save(ev, span: .thisEvent)
     } catch {
@@ -649,10 +694,19 @@ func updateEvent(_ d: [String: Any]) {
     guard let uid = optString(d, "uid") else { fail("uid is required") }
     guard let ev = store.event(withIdentifier: uid) else { fail("Event not found: \(uid)") }
     if let title = optString(d, "title") { ev.title = title }
+    if let allDay = optBool(d, "all_day") { ev.isAllDay = allDay }
     if let start = parseISO(optString(d, "start")) { ev.startDate = start }
     if let end = parseISO(optString(d, "end")) { ev.endDate = end }
     if let loc = optString(d, "location") { ev.location = loc }
     if let note = optString(d, "notes") { ev.notes = note }
+    applyAvailability(ev, d)
+    // alerts replaces all alarms; [] removes them.
+    // Remove existing alarms one by one: assigning nil does not drop calendar default
+    // alarms (e.g. Google's default notifications) that EventKit exposes on the event.
+    if let alerts = d["alerts"] as? [Any] {
+        for a in ev.alarms ?? [] { ev.removeAlarm(a) }
+        for a in parseEventAlerts(alerts) ?? [] { ev.addAlarm(a) }
+    }
     do {
         try store.save(ev, span: .thisEvent)
     } catch {

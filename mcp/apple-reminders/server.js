@@ -268,17 +268,18 @@ function tool_event_add(args) {
   args = args || {};
   if (!args.title) return Promise.reject(new Error('title is required'));
   if (!args.start) return Promise.reject(new Error('start is required'));
-  if (!args.end) return Promise.reject(new Error('end is required'));
+  if (!args.end && !args.all_day) return Promise.reject(new Error('end is required (optional only for all_day events)'));
   return runCli('add-event', filter({
     title: args.title, start: args.start, end: args.end, calendar: args.calendar,
-    location: args.location, notes: args.notes, alerts: args.alerts
+    location: args.location, notes: args.notes, alerts: args.alerts,
+    all_day: args.all_day, availability: args.availability
   }));
 }
 
 function tool_event_update(args) {
   args = args || {};
   if (!args.uid) return Promise.reject(new Error('uid is required'));
-  const p = filter({ uid: args.uid, title: args.title, start: args.start, end: args.end, location: args.location, notes: args.notes });
+  const p = filter({ uid: args.uid, title: args.title, start: args.start, end: args.end, location: args.location, notes: args.notes, alerts: args.alerts, all_day: args.all_day, availability: args.availability });
   if (Object.keys(p).length === 1) return Promise.resolve('No fields to update.');
   return runCli('update-event', p);
 }
@@ -473,7 +474,7 @@ const TOOLS = [
   },
   {
     name: 'event_list',
-    description: 'List calendar events. Optional: calendar (name), start (ISO), end (ISO). Returns TSV: uid\\tsummary\\tstart\\tend\\tcalendar.',
+    description: 'List calendar events. Optional: calendar (name), start (ISO), end (ISO). Returns TSV: uid\\tsummary\\tstart\\tend\\tcalendar\\tall_day\\tavailability\\tlocation\\tnotes\\thas_alarms (all_day/has_alarms = true|false; availability = free|busy|tentative|unavailable|not_supported; tabs/newlines in location/notes collapsed to spaces).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -485,24 +486,26 @@ const TOOLS = [
   },
   {
     name: 'event_add',
-    description: 'Add a calendar event. Required: title, start (ISO), end (ISO). Optional: calendar, location, notes, alerts (array of minutes-before numbers or message strings). Returns the new event uid and summary.',
+    description: 'Add a calendar event. Required: title, start (ISO), end (ISO; optional when all_day=true, defaults to the start day). Optional: calendar, location, notes, alerts (array of minutes-before numbers or message strings), all_day (bool), availability (free|busy|tentative|unavailable; fails if the calendar does not support it). Returns the new event uid and summary.',
     inputSchema: {
       type: 'object',
-      required: ['title', 'start', 'end'],
+      required: ['title', 'start'],
       properties: {
         title: { type: 'string', description: 'Event title / summary.' },
-        start: { type: 'string', description: 'ISO-8601 start date/time.' },
-        end: { type: 'string', description: 'ISO-8601 end date/time.' },
+        start: { type: 'string', description: 'ISO-8601 start date/time (date only, e.g. 2026-07-20, is enough for all_day).' },
+        end: { type: 'string', description: 'ISO-8601 end date/time. Required unless all_day=true (then defaults to the start day).' },
         calendar: { type: 'string', description: 'Calendar name (defaults to first calendar).' },
         location: { type: 'string', description: 'Event location.' },
         notes: { type: 'string', description: 'Event notes / description.' },
-        alerts: { type: 'array', description: 'Alarms: numbers = minutes before, strings = message text.' }
+        alerts: { type: 'array', description: 'Alarms: numbers = minutes before, strings = message text.' },
+        all_day: { type: 'boolean', description: 'All-day event.' },
+        availability: { type: 'string', description: 'Shown as: "free"|"busy"|"tentative"|"unavailable". Fails if the calendar does not support the value.' }
       }
     }
   },
   {
     name: 'event_update',
-    description: 'Update an event by uid. Any of: title, start (ISO), end (ISO), location, notes. Returns confirmation.',
+    description: 'Update an event by uid. Any of: title, start (ISO), end (ISO), location, notes, alerts (replaces all alarms; [] removes them), all_day (bool), availability (free|busy|tentative|unavailable; fails if the calendar does not support it). Returns confirmation.',
     inputSchema: {
       type: 'object',
       required: ['uid'],
@@ -512,7 +515,10 @@ const TOOLS = [
         start: { type: 'string', description: 'New ISO-8601 start.' },
         end: { type: 'string', description: 'New ISO-8601 end.' },
         location: { type: 'string', description: 'New location.' },
-        notes: { type: 'string', description: 'New notes.' }
+        notes: { type: 'string', description: 'New notes.' },
+        alerts: { type: 'array', description: 'Replace alarms: numbers = minutes before, strings = message text. Empty array removes all alarms.' },
+        all_day: { type: 'boolean', description: 'Make the event all-day (true) or timed (false).' },
+        availability: { type: 'string', description: 'Shown as: "free"|"busy"|"tentative"|"unavailable". Fails if the calendar does not support the value.' }
       }
     }
   },
